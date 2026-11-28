@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Mis 15 Años - Miangelina</title>
     <style>
         * {
@@ -13,35 +13,28 @@
 
         html, body {
             width: 100%;
-            min-height: 100vh;
+            height: 100%;
             min-height: 100dvh;
-            background-color: #2b1820;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
+            background-color: #ffffff;
             overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
         }
 
-        /* Tarjeta vertical estilo móvil */
+        /* Por defecto: 100% pantalla completa de borde a borde en TODOS los celulares */
         .mobile-card {
             position: relative;
             width: 100%;
-            max-width: 430px;
-            min-height: 92dvh;
-            border-radius: 26px;
-            overflow: hidden;
+            min-height: 100dvh;
             background-image: url('fondo.jpeg');
             background-size: cover;
             background-position: center center;
             background-repeat: no-repeat;
-            border: 1.5px solid rgba(255, 214, 230, 0.45);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
             display: flex;
             flex-direction: column;
+            overflow: hidden;
         }
 
-        /* Capa donde flotan los pétalos y ramas dentro de la tarjeta */
+        /* Capa donde flotan los pétalos y ramas */
         #floating-layer {
             position: absolute;
             inset: 0;
@@ -62,29 +55,39 @@
             filter: drop-shadow(0 3px 6px rgba(130, 40, 80, 0.25));
         }
 
-        /* Contenedor interno listo para futuros encabezados y botones */
+        /* Contenedor interno con soporte para áreas seguras (notch / barra inferior iOS y Android) */
         .card-content {
             position: relative;
             z-index: 3;
             flex: 1;
             width: 100%;
-            padding: 28px 22px;
+            padding-top: max(28px, env(safe-area-inset-top));
+            padding-bottom: max(28px, env(safe-area-inset-bottom));
+            padding-left: max(20px, env(safe-area-inset-left));
+            padding-right: max(20px, env(safe-area-inset-right));
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
         }
 
-        @media (max-width: 480px) {
+        /* Solo en PC / pantallas anchas con mouse se muestra centrado tipo tarjeta vertical */
+        @media (min-width: 768px) and (hover: hover) {
             body {
-                padding: 0;
+                background-color: #2b1820;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 16px;
             }
 
             .mobile-card {
+                width: 430px;
                 max-width: 100%;
-                min-height: 100dvh;
-                border-radius: 0;
-                border: none;
+                min-height: 92dvh;
+                border-radius: 26px;
+                border: 1.5px solid rgba(255, 214, 230, 0.45);
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
             }
         }
     </style>
@@ -102,7 +105,6 @@
     <script>
         const floatingLayer = document.getElementById('floating-layer');
 
-        // Más peso en pétalos sueltos para triplicar cantidad visual sin recargar de ramas
         const assets = [
             { src: 'petalo_1.png', minSize: 44, maxSize: 74, weight: 6 },
             { src: 'petalo_2.png', minSize: 38, maxSize: 66, weight: 6 },
@@ -123,7 +125,6 @@
         }
 
         function spawnElement() {
-            // Subido de 14 a 40 elementos simultáneos
             if (floatingLayer.children.length > 40) return;
 
             const chosen = weightedPool[Math.floor(Math.random() * weightedPool.length)];
@@ -177,12 +178,10 @@
             };
         }
 
-        // Tanda inicial más nutrida para que desde el primer segundo ya haya pétalos
         for (let i = 0; i < 18; i++) {
             setTimeout(spawnElement, i * 220);
         }
 
-        // Aparición continua más frecuente
         setInterval(() => {
             spawnElement();
             if (Math.random() > 0.45) {
