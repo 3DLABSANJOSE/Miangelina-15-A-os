@@ -14,7 +14,6 @@
 
         html, body {
             width: 100%;
-            height: 100%;
             min-height: 100dvh;
             background-color: #ffffff;
             overflow-x: hidden;
@@ -30,13 +29,14 @@
             background-image: url('fondo.jpeg');
             background-size: cover;
             background-position: center center;
+            background-attachment: scroll;
             background-repeat: no-repeat;
             display: flex;
             flex-direction: column;
             overflow: hidden;
         }
 
-        /* Capa donde caen los pétalos y ramas */
+        /* Capa donde caen los pétalos y ramas a lo largo de toda la tarjeta */
         #floating-layer {
             position: absolute;
             inset: 0;
@@ -54,7 +54,7 @@
             opacity: 0;
             will-change: transform, opacity;
             user-select: none;
-            filter: drop-shadow(0 4px 8px rgba(130, 40, 80, 0.28));
+            filter: drop-shadow(0 4px 8px rgba(130, 40, 80, 0.3));
         }
 
         /* Contenedor interno: elementos apilados desde arriba hacia abajo */
@@ -64,7 +64,7 @@
             flex: 1;
             width: 100%;
             padding-top: max(18px, env(safe-area-inset-top));
-            padding-bottom: max(36px, env(safe-area-inset-bottom));
+            padding-bottom: max(40px, env(safe-area-inset-bottom));
             padding-left: max(22px, env(safe-area-inset-left));
             padding-right: max(22px, env(safe-area-inset-right));
             display: flex;
@@ -123,6 +123,98 @@
             background: rgba(255, 232, 242, 0.88);
         }
 
+        /* Pista sutil para invitar a bajar */
+        .scroll-hint {
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: #6b163c;
+            background: rgba(255, 243, 248, 0.68);
+            border: 1px solid rgba(196, 58, 114, 0.32);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        /* Cascada de instantáneas pequeñas hacia abajo */
+        .slides-cascade {
+            width: 100%;
+            max-width: 340px;
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .mini-slide {
+            width: 148px;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+            box-shadow: 0 10px 22px rgba(95, 20, 52, 0.24);
+            user-select: none;
+            transition: transform 0.25s ease;
+        }
+
+        .mini-slide:nth-child(odd) {
+            align-self: flex-start;
+            margin-left: 8px;
+            transform: rotate(-3.5deg);
+        }
+
+        .mini-slide:nth-child(even) {
+            align-self: flex-end;
+            margin-right: 8px;
+            transform: rotate(3.5deg);
+        }
+
+        /* Pie de página */
+        .card-footer {
+            margin-top: 24px;
+            width: 100%;
+            max-width: 340px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+        }
+
+        .farewell-text {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #6b163c;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: rgba(255, 243, 248, 0.72);
+            border: 1px solid rgba(196, 58, 114, 0.32);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .powered-link {
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            color: #7c244b;
+            text-decoration: none;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.55);
+            transition: opacity 0.2s ease, background 0.2s ease;
+        }
+
+        .powered-link:hover,
+        .powered-link:active {
+            background: rgba(255, 243, 248, 0.88);
+        }
+
         /* Solo en PC / pantallas anchas con mouse se muestra centrado tipo tarjeta vertical */
         @media (min-width: 768px) and (hover: hover) {
             body {
@@ -146,6 +238,8 @@
 </head>
 <body>
 
+    <audio id="bg-music" src="musica.mp3" loop preload="auto"></audio>
+
     <div class="mobile-card">
         <div id="floating-layer"></div>
 
@@ -161,18 +255,66 @@
                 <i class="fa-brands fa-youtube"></i>
                 <span>UN RECUERDO ESPECIAL PARA COMPARTIR</span>
             </a>
+
+            <div class="scroll-hint">
+                <i class="fa-solid fa-chevron-down"></i>
+                <span>SEGUÍ BAJANDO</span>
+            </div>
+
+            <section class="slides-cascade" aria-label="Instantáneas de recuerdos">
+                <img src="instantanea_01.png" alt="Instantánea 1" class="mini-slide">
+                <img src="instantanea_02.png" alt="Instantánea 2" class="mini-slide">
+                <img src="instantanea_03.png" alt="Instantánea 3" class="mini-slide">
+                <img src="instantanea_04.png" alt="Instantánea 4" class="mini-slide">
+                <img src="instantanea_05.png" alt="Instantánea 5" class="mini-slide">
+            </section>
+
+            <footer class="card-footer">
+                <p class="farewell-text">Gracias por haberme acompañado ❤️</p>
+                <a href="https://www.tiktok.com/@vabau3d?_r=1&_t=ZS-9BnAWIpzCFi" target="_blank" rel="noopener noreferrer" class="powered-link">
+                    Powered by Vabau3D
+                </a>
+            </footer>
         </main>
     </div>
 
     <script>
+        /* Música de fondo: intenta arrancar al cargar y si el navegador bloquea,
+           se activa en cuanto el usuario toca, desliza o hace scroll */
+        const bgMusic = document.getElementById('bg-music');
+        bgMusic.volume = 0.65;
+
+        function startMusic() {
+            bgMusic.play().then(() => {
+                removeUnlockListeners();
+            }).catch(() => {});
+        }
+
+        function removeUnlockListeners() {
+            ['pointerdown', 'touchstart', 'touchmove', 'wheel', 'scroll', 'click', 'keydown'].forEach(evt => {
+                document.removeEventListener(evt, startMusic);
+                window.removeEventListener(evt, startMusic);
+            });
+        }
+
+        ['pointerdown', 'touchstart', 'touchmove', 'click', 'keydown'].forEach(evt => {
+            document.addEventListener(evt, startMusic, { passive: true });
+        });
+        ['wheel', 'scroll'].forEach(evt => {
+            window.addEventListener(evt, startMusic, { passive: true });
+        });
+
+        window.addEventListener('DOMContentLoaded', startMusic);
+
+        /* Pétalos y ramas cayendo de arriba hacia abajo en toda la tarjeta */
         const floatingLayer = document.getElementById('floating-layer');
 
         const assets = [
-            { src: 'petalo_1.png', minSize: 46, maxSize: 76, weight: 6 },
-            { src: 'petalo_2.png', minSize: 40, maxSize: 68, weight: 6 },
-            { src: 'petalo_3.png', minSize: 44, maxSize: 74, weight: 6 },
-            { src: 'petalo_4.png', minSize: 78, maxSize: 122, weight: 3 },
-            { src: 'rama.png',     minSize: 105, maxSize: 155, weight: 1 }
+            { src: 'petalo_1.png', minSize: 48, maxSize: 78, weight: 6 },
+            { src: 'petalo_2.png', minSize: 42, maxSize: 70, weight: 6 },
+            { src: 'petalo_3.png', minSize: 46, maxSize: 76, weight: 6 },
+            { src: 'petalo_4.png', minSize: 80, maxSize: 124, weight: 3 },
+            { src: 'rama.png',     minSize: 108, maxSize: 156, weight: 1 }
         ];
 
         const weightedPool = [];
@@ -187,7 +329,10 @@
         }
 
         function spawnElement() {
-            if (floatingLayer.children.length > 48) return;
+            if (floatingLayer.children.length > 36) return;
+
+            const layerWidth = floatingLayer.clientWidth || window.innerWidth;
+            const layerHeight = floatingLayer.clientHeight || window.innerHeight;
 
             const chosen = weightedPool[Math.floor(Math.random() * weightedPool.length)];
             const el = document.createElement('img');
@@ -202,39 +347,40 @@
             el.style.width = `${size}px`;
             el.style.height = 'auto';
 
-            const startX = randomBetween(0, 82);
-            const startY = randomBetween(-12, 18);
+            const startX = randomBetween(8, Math.max(24, layerWidth - size - 16));
+            const startY = randomBetween(-40, Math.min(140, layerHeight * 0.25));
 
-            const driftX = randomBetween(-48, 52);
-            const fallVh = randomBetween(55, 95);
+            const swayX = randomBetween(-45, 45);
+            const endX = startX + swayX;
+            const endY = Math.min(layerHeight - size, startY + randomBetween(layerHeight * 0.45, layerHeight * 0.85));
 
             const rotStart = randomBetween(-35, 35);
             const rotMid = rotStart + randomBetween(-45, 45);
             const rotEnd = rotMid + randomBetween(-55, 55);
 
-            const duration = randomBetween(5500, 9500);
-            const maxOpacity = chosen.src === 'rama.png' ? randomBetween(0.65, 0.85) : randomBetween(0.82, 1);
+            const duration = randomBetween(6000, 10000);
+            const maxOpacity = chosen.src === 'rama.png' ? randomBetween(0.7, 0.9) : randomBetween(0.85, 1);
 
             floatingLayer.appendChild(el);
 
             const animation = el.animate([
                 {
                     opacity: 0,
-                    transform: `translate(${startX}%, ${startY}vh) rotate(${rotStart}deg) scale(0.85)`
+                    transform: `translate3d(${startX}px, ${startY}px, 0) rotate(${rotStart}deg) scale(0.86)`
                 },
                 {
                     opacity: maxOpacity,
-                    offset: 0.18,
-                    transform: `translate(calc(${startX}% + ${driftX * 0.35}px), calc(${startY}vh + ${fallVh * 0.32}vh)) rotate(${rotMid}deg) scale(0.95)`
+                    offset: 0.16,
+                    transform: `translate3d(${startX + swayX * 0.4}px, ${startY + (endY - startY) * 0.28}px, 0) rotate(${rotMid}deg) scale(0.95)`
                 },
                 {
                     opacity: maxOpacity,
-                    offset: 0.78,
-                    transform: `translate(calc(${startX}% + ${driftX * 0.75}px), calc(${startY}vh + ${fallVh * 0.75}vh)) rotate(${rotEnd * 0.85}deg) scale(1)`
+                    offset: 0.8,
+                    transform: `translate3d(${startX + swayX * 0.8}px, ${startY + (endY - startY) * 0.78}px, 0) rotate(${rotEnd * 0.85}deg) scale(1)`
                 },
                 {
                     opacity: 0,
-                    transform: `translate(calc(${startX}% + ${driftX}px), calc(${startY}vh + ${fallVh}vh)) rotate(${rotEnd}deg) scale(1.02)`
+                    transform: `translate3d(${endX}px, ${endY}px, 0) rotate(${rotEnd}deg) scale(1.02)`
                 }
             ], {
                 duration: duration,
@@ -247,16 +393,13 @@
             };
         }
 
-        for (let i = 0; i < 20; i++) {
-            setTimeout(spawnElement, i * 180);
+        for (let i = 0; i < 16; i++) {
+            setTimeout(spawnElement, i * 220);
         }
 
         setInterval(() => {
             spawnElement();
-            if (Math.random() > 0.4) {
-                spawnElement();
-            }
-        }, 480);
+        }, 620);
     </script>
 </body>
 </html>
