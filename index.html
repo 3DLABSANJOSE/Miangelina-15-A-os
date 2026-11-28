@@ -36,7 +36,7 @@
             overflow: hidden;
         }
 
-        /* Capa donde flotan los pétalos y ramas */
+        /* Capa donde caen los pétalos y ramas */
         #floating-layer {
             position: absolute;
             inset: 0;
@@ -54,7 +54,7 @@
             opacity: 0;
             will-change: transform, opacity;
             user-select: none;
-            filter: drop-shadow(0 3px 6px rgba(130, 40, 80, 0.25));
+            filter: drop-shadow(0 4px 8px rgba(130, 40, 80, 0.28));
         }
 
         /* Contenedor interno: elementos apilados desde arriba hacia abajo */
@@ -85,8 +85,8 @@
             user-select: none;
         }
 
-        /* Burbuja translúcida para links */
-        .btn-ig {
+        /* Burbujas translúcidas para links */
+        .btn-link {
             width: 100%;
             max-width: 340px;
             display: inline-flex;
@@ -97,9 +97,12 @@
             border-radius: 999px;
             text-decoration: none;
             color: #6b163c;
-            font-size: 1rem;
-            font-weight: 600;
-            letter-spacing: 0.2px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            text-align: center;
+            line-height: 1.25;
             background: rgba(255, 243, 248, 0.74);
             border: 1.5px solid rgba(196, 58, 114, 0.45);
             box-shadow: 0 8px 22px rgba(110, 22, 60, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
@@ -109,12 +112,13 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        .btn-ig i {
-            font-size: 1.05rem;
+        .btn-link i {
+            font-size: 1.1rem;
             color: #c43a72;
+            flex-shrink: 0;
         }
 
-        .btn-ig:active {
+        .btn-link:active {
             transform: scale(0.97);
             background: rgba(255, 232, 242, 0.88);
         }
@@ -148,9 +152,14 @@
         <main class="card-content">
             <img src="Miange_titulo.png" alt="Miangelina - Mis 15 Años" class="header-title-img">
 
-            <a href="https://www.instagram.com/15miangelina" target="_blank" rel="noopener noreferrer" class="btn-ig">
+            <a href="https://www.instagram.com/15miangelina" target="_blank" rel="noopener noreferrer" class="btn-link">
                 <i class="fa-brands fa-instagram"></i>
-                <span>compartí tus fotos conmigo</span>
+                <span>COMPARTÍ TUS FOTOS CONMIGO</span>
+            </a>
+
+            <a href="https://youtu.be/YWNescVU8jw" target="_blank" rel="noopener noreferrer" class="btn-link">
+                <i class="fa-brands fa-youtube"></i>
+                <span>UN RECUERDO ESPECIAL PARA COMPARTIR</span>
             </a>
         </main>
     </div>
@@ -159,11 +168,11 @@
         const floatingLayer = document.getElementById('floating-layer');
 
         const assets = [
-            { src: 'petalo_1.png', minSize: 44, maxSize: 74, weight: 6 },
-            { src: 'petalo_2.png', minSize: 38, maxSize: 66, weight: 6 },
-            { src: 'petalo_3.png', minSize: 42, maxSize: 72, weight: 6 },
-            { src: 'petalo_4.png', minSize: 75, maxSize: 120, weight: 3 },
-            { src: 'rama.png',     minSize: 100, maxSize: 150, weight: 1 }
+            { src: 'petalo_1.png', minSize: 46, maxSize: 76, weight: 6 },
+            { src: 'petalo_2.png', minSize: 40, maxSize: 68, weight: 6 },
+            { src: 'petalo_3.png', minSize: 44, maxSize: 74, weight: 6 },
+            { src: 'petalo_4.png', minSize: 78, maxSize: 122, weight: 3 },
+            { src: 'rama.png',     minSize: 105, maxSize: 155, weight: 1 }
         ];
 
         const weightedPool = [];
@@ -178,28 +187,33 @@
         }
 
         function spawnElement() {
-            if (floatingLayer.children.length > 40) return;
+            if (floatingLayer.children.length > 48) return;
 
             const chosen = weightedPool[Math.floor(Math.random() * weightedPool.length)];
             const el = document.createElement('img');
             el.src = chosen.src;
             el.className = 'floating-item';
 
+            el.onerror = () => {
+                el.remove();
+            };
+
             const size = randomBetween(chosen.minSize, chosen.maxSize);
             el.style.width = `${size}px`;
             el.style.height = 'auto';
 
-            const startX = randomBetween(4, 78);
-            const startY = randomBetween(4, 80);
+            const startX = randomBetween(0, 82);
+            const startY = randomBetween(-12, 18);
 
-            const driftX = randomBetween(-38, 42);
-            const driftY = randomBetween(25, 90);
+            const driftX = randomBetween(-48, 52);
+            const fallVh = randomBetween(55, 95);
 
             const rotStart = randomBetween(-35, 35);
-            const rotEnd = rotStart + randomBetween(-70, 70);
+            const rotMid = rotStart + randomBetween(-45, 45);
+            const rotEnd = rotMid + randomBetween(-55, 55);
 
-            const duration = randomBetween(5200, 9200);
-            const maxOpacity = chosen.src === 'rama.png' ? randomBetween(0.55, 0.78) : randomBetween(0.75, 0.98);
+            const duration = randomBetween(5500, 9500);
+            const maxOpacity = chosen.src === 'rama.png' ? randomBetween(0.65, 0.85) : randomBetween(0.82, 1);
 
             floatingLayer.appendChild(el);
 
@@ -210,19 +224,21 @@
                 },
                 {
                     opacity: maxOpacity,
-                    offset: 0.22
+                    offset: 0.18,
+                    transform: `translate(calc(${startX}% + ${driftX * 0.35}px), calc(${startY}vh + ${fallVh * 0.32}vh)) rotate(${rotMid}deg) scale(0.95)`
                 },
                 {
                     opacity: maxOpacity,
-                    offset: 0.78
+                    offset: 0.78,
+                    transform: `translate(calc(${startX}% + ${driftX * 0.75}px), calc(${startY}vh + ${fallVh * 0.75}vh)) rotate(${rotEnd * 0.85}deg) scale(1)`
                 },
                 {
                     opacity: 0,
-                    transform: `translate(calc(${startX}% + ${driftX}px), calc(${startY}vh + ${driftY}px)) rotate(${rotEnd}deg) scale(1)`
+                    transform: `translate(calc(${startX}% + ${driftX}px), calc(${startY}vh + ${fallVh}vh)) rotate(${rotEnd}deg) scale(1.02)`
                 }
             ], {
                 duration: duration,
-                easing: 'ease-in-out',
+                easing: 'linear',
                 fill: 'forwards'
             });
 
@@ -231,16 +247,16 @@
             };
         }
 
-        for (let i = 0; i < 18; i++) {
-            setTimeout(spawnElement, i * 220);
+        for (let i = 0; i < 20; i++) {
+            setTimeout(spawnElement, i * 180);
         }
 
         setInterval(() => {
             spawnElement();
-            if (Math.random() > 0.45) {
+            if (Math.random() > 0.4) {
                 spawnElement();
             }
-        }, 550);
+        }, 480);
     </script>
 </body>
 </html>
