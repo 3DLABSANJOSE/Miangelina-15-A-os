@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis 15 Años - Miangelina</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background-color: #2b1820;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-x: hidden;
+        }
+
+        /* Tarjeta vertical estilo móvil */
+        .mobile-card {
+            position: relative;
+            width: 100%;
+            max-width: 430px;
+            min-height: 92dvh;
+            border-radius: 26px;
+            overflow: hidden;
+            background-image: url('fondo.jpeg');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            border: 1.5px solid rgba(255, 214, 230, 0.45);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Capa donde flotan los pétalos y ramas dentro de la tarjeta */
+        #floating-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .floating-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            will-change: transform, opacity;
+            user-select: none;
+            filter: drop-shadow(0 3px 6px rgba(130, 40, 80, 0.25));
+        }
+
+        /* Contenedor interno listo para futuros encabezados y botones */
+        .card-content {
+            position: relative;
+            z-index: 3;
+            flex: 1;
+            width: 100%;
+            padding: 28px 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 0;
+            }
+
+            .mobile-card {
+                max-width: 100%;
+                min-height: 100dvh;
+                border-radius: 0;
+                border: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-card">
+        <div id="floating-layer"></div>
+
+        <main class="card-content">
+            <!-- Próximamente: encabezado / foto / textos / botones -->
+        </main>
+    </div>
+
+    <script>
+        const floatingLayer = document.getElementById('floating-layer');
+
+        // Más peso en pétalos sueltos para triplicar cantidad visual sin recargar de ramas
+        const assets = [
+            { src: 'petalo_1.png', minSize: 44, maxSize: 74, weight: 6 },
+            { src: 'petalo_2.png', minSize: 38, maxSize: 66, weight: 6 },
+            { src: 'petalo_3.png', minSize: 42, maxSize: 72, weight: 6 },
+            { src: 'petalo_4.png', minSize: 75, maxSize: 120, weight: 3 },
+            { src: 'rama.png',     minSize: 100, maxSize: 150, weight: 1 }
+        ];
+
+        const weightedPool = [];
+        assets.forEach(item => {
+            for (let i = 0; i < item.weight; i++) {
+                weightedPool.push(item);
+            }
+        });
+
+        function randomBetween(min, max) {
+            return Math.random() * (max - min) + min;
+        }
+
+        function spawnElement() {
+            // Subido de 14 a 40 elementos simultáneos
+            if (floatingLayer.children.length > 40) return;
+
+            const chosen = weightedPool[Math.floor(Math.random() * weightedPool.length)];
+            const el = document.createElement('img');
+            el.src = chosen.src;
+            el.className = 'floating-item';
+
+            const size = randomBetween(chosen.minSize, chosen.maxSize);
+            el.style.width = `${size}px`;
+            el.style.height = 'auto';
+
+            const startX = randomBetween(4, 78);
+            const startY = randomBetween(4, 80);
+
+            const driftX = randomBetween(-38, 42);
+            const driftY = randomBetween(25, 90);
+
+            const rotStart = randomBetween(-35, 35);
+            const rotEnd = rotStart + randomBetween(-70, 70);
+
+            const duration = randomBetween(5200, 9200);
+            const maxOpacity = chosen.src === 'rama.png' ? randomBetween(0.55, 0.78) : randomBetween(0.75, 0.98);
+
+            floatingLayer.appendChild(el);
+
+            const animation = el.animate([
+                {
+                    opacity: 0,
+                    transform: `translate(${startX}%, ${startY}vh) rotate(${rotStart}deg) scale(0.85)`
+                },
+                {
+                    opacity: maxOpacity,
+                    offset: 0.22
+                },
+                {
+                    opacity: maxOpacity,
+                    offset: 0.78
+                },
+                {
+                    opacity: 0,
+                    transform: `translate(calc(${startX}% + ${driftX}px), calc(${startY}vh + ${driftY}px)) rotate(${rotEnd}deg) scale(1)`
+                }
+            ], {
+                duration: duration,
+                easing: 'ease-in-out',
+                fill: 'forwards'
+            });
+
+            animation.onfinish = () => {
+                el.remove();
+            };
+        }
+
+        // Tanda inicial más nutrida para que desde el primer segundo ya haya pétalos
+        for (let i = 0; i < 18; i++) {
+            setTimeout(spawnElement, i * 220);
+        }
+
+        // Aparición continua más frecuente
+        setInterval(() => {
+            spawnElement();
+            if (Math.random() > 0.45) {
+                spawnElement();
+            }
+        }, 550);
+    </script>
+</body>
+</html>
